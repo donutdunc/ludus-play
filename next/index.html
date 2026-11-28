@@ -15,7 +15,7 @@
 <title>Ludus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link id="fontCss" rel="stylesheet" media="print" onload="this.media='all'; window.__fontCss = true" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<script>window.LUDUS_BUILD = '7e88358d4c';</script>
+<script>window.LUDUS_BUILD = '5539db3273';</script>
 <style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{background:#1b1815}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2762,6 +2762,13 @@ html.tabled body.mustering::after { content: ''; position: fixed; z-index: 5; in
 #rvBar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #rvBar button { min-height: 44px; padding: 0 14px; } .rv-bt { display: flex; flex-direction: column; align-items: center; min-width: 0; } .rv-bt b { font: 400 18px/1.1 var(--f-display); } .rv-bt small { font: 500 13px var(--f-ui); color: var(--ink-2); }
 .rv-man .gstars { color: var(--gold); font: 13px/1 var(--f-ui); letter-spacing: .06em; white-space: nowrap; }
+/* Review fights (28 Nov): the note box and the help under the board pushed the play controls off the screen, and a scrolled page hid "‹ Review":
+   he was stuck in the fight. In a review fight nothing sits between the board and its controls, the controls stay at the foot of the screen,
+   and the way back stays at the top. */
+body.reviewing #noteBox, body.reviewing #legend, body.reviewing .help, body.reviewing #card:empty { display: none !important; }
+body.reviewing #transport { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 30; }
+body.reviewing #rvBar { position: sticky; top: calc(var(--lintel, env(safe-area-inset-top, 0px)) + 4px); z-index: 31; }
+body.reviewing #card:has(> .hint:only-child), body.reviewing details:has(> summary) { display: none !important; }
 </style>
 
 <div class="wrap">
@@ -7743,14 +7750,29 @@ async function rvSend(fam) {
   try { if (db) { await db.collection('feedback').doc(id).set(doc); how = 'server'; }
     else { const r = await fetch('api/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...doc }) }); if (r.ok) how = 'server'; } } catch (e) { how = null; }
   if (!how) { try { const all = JSON.parse(localStorage.getItem('ludus-feedback') ?? '[]'); all.push(doc); localStorage.setItem('ludus-feedback', JSON.stringify(all)); } catch (e) { /* the text below is the copy */ } how = 'device'; }
-  st.sent.push({ at, id, how }); st.updated = at; rvSave(); renderReview();
-  $('rvMsg').textContent = how === 'server' ? '' : 'It did not reach the server. It is kept on this phone; copy the text below and send it to Duncan.';
+  // 28 Nov: on the phone build there is no server behind this (the store only exists when the game runs as an artifact), so "sent" went nowhere.
+  // Hand the whole text to the phone's share sheet (or the clipboard) so it can be pasted straight into the chat.
+  let shared = '';
+  if (how !== 'server') { try { if (navigator.share) { await navigator.share({ title: 'Ludus family review', text }); shared = 'share'; } } catch (e) { shared = ''; }
+    if (!shared) { try { await navigator.clipboard.writeText(text); shared = 'copy'; } catch (e) { shared = ''; } } }
+  st.sent.push({ at, id, how: how === 'server' ? how : (shared || how) }); st.updated = at; rvSave(); renderReview();
+  $('rvMsg').textContent = how === 'server' ? '' : shared === 'share' ? 'Shared. Paste it into the chat with Claude.' : shared === 'copy' ? 'Copied. Paste it into the chat with Claude.' : 'Not sent anywhere yet: tap Copy below and paste it into the chat with Claude.';
 }
 // The entry: a button in the tester box, beside the Gallery.
 renderTesters = ((orig) => function () { orig(); if ($('toReview') || !$('testers')) return;
   const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button id="toReview" type="button" class="grow">Family review</button>';
   const g = $('toGallery')?.closest('.row'); if (g) g.after(row); else $('testers').appendChild(row);
-  $('toReview').onclick = () => { RV.fam = null; openReview(); }; })(renderTesters);
+  $('toReview').onclick = () => { RV.fam = null; openReview(); };
+  // Everything he has written that is only on this phone (review answers, fight notes, feedback), handed to the share sheet in one go.
+  const row2 = document.createElement('div'); row2.className = 'row'; row2.innerHTML = '<button id="shareNotes" type="button" class="grow">Share my notes</button>'; row.after(row2);
+  $('shareNotes').onclick = async () => { const parts = [];
+    try { parts.push(rvText('riffraff')); } catch (e) { /* no review yet */ }
+    try { for (const d of JSON.parse(localStorage.getItem('ludus-feedback') ?? '[]')) if (d && d.screen !== 'review') parts.push(`[${d.at ?? ''} · ${d.screen ?? ''}] ${d.text ?? ''}`); } catch (e) { /* none */ }
+    try { for (const k of Object.keys(localStorage)) if (/note/i.test(k) && !/feedback|review/.test(k)) parts.push(`[${k}] ${localStorage.getItem(k)}`); } catch (e) { /* none */ }
+    const text = parts.filter(Boolean).join('\n\n---\n\n') || 'No notes saved on this phone.';
+    let ok = ''; try { if (navigator.share) { await navigator.share({ title: 'Ludus notes', text }); ok = 'Shared'; } } catch (e) { ok = ''; }
+    if (!ok) { try { await navigator.clipboard.writeText(text); ok = 'Copied'; } catch (e) { ok = ''; } }
+    $('shareNotes').textContent = ok ? ok + '. Paste into the chat.' : 'Could not share: use Copy in the review'; }; })(renderTesters);
 </script>
 
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
