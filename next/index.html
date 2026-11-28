@@ -15,7 +15,7 @@
 <title>Ludus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link id="fontCss" rel="stylesheet" media="print" onload="this.media='all'; window.__fontCss = true" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<script>window.LUDUS_BUILD = '8d7882cd74';</script>
+<script>window.LUDUS_BUILD = 'e9c60e3615';</script>
 <style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{background:#1b1815}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2891,6 +2891,14 @@ body:not(.reviewing) .lad-wl { display: none; }
 #board > svg.lad-poles { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
 .preq.lad-man p { font-style: normal; } .preq.lad-man p.lad-job { color: var(--ink); font-size: 15.5px; } .preq.lad-man .lad-pop p { font-size: 15px; color: var(--ink); } .preq.lad-man p.lad-serves { color: var(--ink-2); font-size: 14px; }
 .rv-jump { display: block; width: 100%; min-height: 48px; margin-top: 12px; font: 600 17px var(--f-ui); color: var(--ink); background: var(--stone-2); border: 1px solid var(--line); border-radius: 10px; }
+/* Kit ladders, one fighter a screen (28 Nov): a strip of fighters to tab through; the page clears the pinned Back/Next. */
+#reviewScr { padding-bottom: 84px; }
+.lad-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .lad-tabs::-webkit-scrollbar { display: none; }
+.lad-tab { flex: none; width: 62px; min-height: 76px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; background: var(--stone-2); border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); position: relative; }
+.lad-tab svg { width: 30px !important; height: 40px !important; } .lad-tab span { font: 600 12.5px/1.1 var(--f-ui); max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lad-tab.now { border-color: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold); }
+.lad-tab.done::after { content: '✓'; position: absolute; top: 2px; right: 5px; font: 700 13px var(--f-ui); color: #8fd16a; }
+.lad-grp { margin: 2px 0 -4px; }
 </style>
 
 <div class="wrap">
@@ -7941,7 +7949,7 @@ renderTesters = ((orig) => function () { orig(); if ($('toReview') || !$('tester
 // "Watch it" fights a prototype's fixed fight (src/review.ts ladderSquad: the only squads that carry gift.lad), in the free-battle mode, and back.
 const LAD_STANCE = { spend: 'Spends', build: 'Builds', ignore: 'Ignores' };
 const LAD_TAG = { live: 'Live', proposed: 'Proposal', prototype: 'Prototype' };
-const LAD_PER = 4;
+const LAD_PER = 1;   // one fighter a screen (28 Nov): he tabs through the units, he does not read a wall
 /** A proposal several men share (the peasants' Falls for them and Martyr) is asked once, on the first of them. */
 const rlFirst = (r) => E.LADDERS.find((x) => x.rungs.some((y) => y.status !== 'live' && y.kit === r.kit));
 const rlKey = (l, r) => `rung:${rlFirst(r)?.id ?? l.id}:${r.kit}`;
@@ -7951,6 +7959,7 @@ rvPages = ((orig) => function (fam) {
   const at = pages.findIndex((p) => p.id === 'verdict'), add = [{ ph: 4, id: 'ladintro', q: ['ladder:rule'] }];
   for (const [g] of E.LADDER_GROUPS) { const men = E.LADDERS.filter((l) => l.group === g), parts = Math.ceil(men.length / LAD_PER);
     for (let k = 0; k < parts; k++) { const part = men.slice(k * LAD_PER, (k + 1) * LAD_PER); add.push({ ph: 4, id: 'ladder', group: g, part: k + 1, parts, men: part.map((l) => l.id), q: part.flatMap((l) => rlAsk(l).map((r) => rlKey(l, r))) }); } }
+  add.push({ ph: 4, id: 'ladsquads', q: [] });
   for (const p of pages.slice(at)) p.ph = 5;
   pages.splice(at, 0, ...add); return pages;
 })(rvPages);
@@ -7968,25 +7977,40 @@ function rlRung(l, r, a) {
     ${r.proto ? `<button type="button" class="primary lad-watch" data-ladw="${rvEsc(r.proto)}">${a[`watched:lad:${r.proto}`] ? 'Watch it again' : 'Watch it'}</button>` : ''}
     ${rvPick(k, [['yes', 'Yes'], ['notquite', 'Not quite'], ['no', 'No']], a)}${a[k] ? rvNote(`${k}:note`, a, a[k] === 'yes' ? 'A note, if you have one' : 'What is wrong with it?') : ''}</li>`;
 }
+/** The fighters as a strip of tabs: tap one to go to his ladder. A tick when every proposal of his is answered. */
+function rlTabs(now, a) {
+  return `<div class="lad-tabs" role="tablist">${E.LADDERS.map((l) => { const q = rlAsk(l).map((r) => rlKey(l, r)), done = q.length && q.every((k) => a[k] != null);
+    return `<button type="button" role="tab" class="lad-tab${l.id === now ? ' now' : ''}${done ? ' done' : ''}" data-ladt="${rvEsc(l.id)}">${rlPiece(l)}<span>${rvEsc(l.name.replace(/^The /, '').split(',')[0])}</span></button>`; }).join('')}</div>`;
+}
 rvPage = ((orig) => function (fam, pg, a) {
   if (pg.id === 'ladintro') {
     const st = E.ladderStances(), sq = E.LADDER_SQUADS.map((s) => ({ s, b: E.ladderSquadBill(s) }));
     return `<h3 class="rv-h">Kit ladders<small>Riff-Raff · a draft</small></h3>
-      <p class="rv-body">Every fighter climbs by kits: rungs near 10, 50 and 100 on the bill. Each rung is a bigger job, not better numbers: a peasant at 60 is still a nobody with a club, and you pay for what his fall sets off. Proposals are words only; the few marked Prototype can be watched. None of them can be worn outside this review.</p>
+      <p class="rv-body">Every fighter climbs by kits: rungs near 10, 50 and 100 on the bill. Each rung is a bigger job, not better numbers: a peasant at 60 is still a nobody with a club, and you pay for what his fall sets off. Tap a fighter below, or Next to go through them one at a time. Prototypes can be watched; nothing here can be worn outside this review.</p>
+      ${rlTabs(null, a)}
+      <div class="preq rv-q"><div class="rv-ask">Is this the right rule for growing them?</div>${rvPick('ladder:rule', [['yes', 'Yes'], ['notquite', 'Not quite'], ['no', 'No']], a)}${rvNote('ladder:rule:note', a)}</div>`;
+  }
+  if (pg.id === 'ladsquads') {
+    const st = E.ladderStances(), sq = E.LADDER_SQUADS.map((s) => ({ s, b: E.ladderSquadBill(s) }));
+    return `<h3 class="rv-h">Squads on the ladder<small>Riff-Raff · a draft</small></h3>
       <div class="preq"><div class="rv-cap">Top rungs and Kinship</div><p class="rv-body">${st.spend} spend it, ${st.build} build it, ${st.ignore} ignore it.</p></div>
       <div class="lad-squads">${[100, 500, 1000].map((cap) => `<div class="preq"><div class="rv-cap">A squad at ${cap.toLocaleString('en-US')}</div>${sq.filter((x) => x.s.cap === cap).map(({ s, b }) => `<div class="lad-sq"><b>${rvEsc(s.name)}<span>Bill ${b.total}</span></b><small>${rvEsc(s.how)}</small><p>${b.men.map((m) => `${rvEsc(m.name)}: ${rvEsc(m.kit)} ${m.bill}`).join(' · ')}</p></div>`).join('')}</div>`).join('')}</div>
       <div class="preq"><div class="rv-cap">Still missing</div><ul class="rv-list">${E.LADDER_GAPS.map((g) => `<li>${rvEsc(g)}</li>`).join('')}</ul></div>
-      <div class="preq rv-q"><div class="rv-ask">Is this the right rule for growing them?</div>${rvPick('ladder:rule', [['yes', 'Yes'], ['notquite', 'Not quite'], ['no', 'No']], a)}${rvNote('ladder:rule:note', a)}</div>`;
+`;
   }
   if (pg.id === 'ladder') {
     const [, title, line] = E.LADDER_GROUPS.find(([g]) => g === pg.group), men = pg.men.map((id) => E.LADDERS.find((l) => l.id === id));
-    return `<h3 class="rv-h">${rvEsc(title)}<small>${pg.parts > 1 ? `${pg.part} of ${pg.parts} · ` : ''}${men.length} men</small></h3>${pg.part === 1 ? `<p class="rv-body">${rvEsc(line)}</p>` : ''}
+    return `${rlTabs(men[0].id, a)}<div class="rv-cap lad-grp">${rvEsc(title)}</div>
       ${men.map((l) => `<div class="preq lad-man"><div class="lad-head">${rlPiece(l)}<span><b>${rvEsc(l.name)}</b><span class="gstars">${'★'.repeat(l.stars)}</span>${l.concept ? '<em class="lad-tag t-proposed">Concept</em>' : ''}</span></div>
         ${l.note ? `<p class="lad-note">${rvEsc(l.note)}</p>` : ''}<ol class="lad-rungs">${l.rungs.map((r) => rlRung(l, r, a)).join('')}</ol></div>`).join('')}`;
   }
   return orig(fam, pg, a);
 })(rvPage);
 renderReview = ((orig) => function () { orig(); document.querySelectorAll('#reviewScr [data-ladw]').forEach((b) => b.onclick = () => rlWatch(RV.fam, b.dataset.ladw)); })(renderReview);
+renderReview = ((orig) => function () { orig(); const tabs = document.querySelector('#reviewScr .lad-tabs'); if (!tabs) return;
+  tabs.querySelectorAll('[data-ladt]').forEach((b) => b.onclick = () => { const i = rvPages(RV.fam).findIndex((p) => p.id === 'ladder' && p.men[0] === b.dataset.ladt); if (i >= 0) { RV.at = i; renderReview(); window.scrollTo(0, 0); } });
+  const now = tabs.querySelector('.now'); if (now) tabs.scrollLeft = now.offsetLeft - tabs.clientWidth / 2 + now.offsetWidth / 2;
+  const pg = rvPages(RV.fam)[RV.at]; if (pg?.id === 'ladder' || pg?.id === 'ladintro') { const nx = rvPages(RV.fam)[RV.at + 1], n = $('rvNext'); if (n && nx?.id === 'ladder') n.textContent = `Next: ${E.LADDERS.find((l) => l.id === nx.men[0]).name.replace(/^The /, '').split(',')[0]}`; } })(renderReview);
 // A way straight to the ladders: they sit near the end of the review, and he has been through the rest.
 renderReview = ((orig) => function () { orig(); if (!RV.fam) return; const pages = rvPages(RV.fam), i = pages.findIndex((p) => p.id === 'ladintro'), nav = document.querySelector('#reviewScr .rv-nav');
   if (i > RV.at && nav && !$('rvToLad')) { nav.insertAdjacentHTML('afterend', '<button id="rvToLad" type="button" class="rv-jump">Skip to the kit ladders</button>'); $('rvToLad').onclick = () => { RV.at = i; renderReview(); window.scrollTo(0, 0); }; } })(renderReview);
