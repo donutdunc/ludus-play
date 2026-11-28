@@ -15,7 +15,7 @@
 <title>Ludus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link id="fontCss" rel="stylesheet" media="print" onload="this.media='all'; window.__fontCss = true" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<script>window.LUDUS_BUILD = 'e6687b0dca';</script>
+<script>window.LUDUS_BUILD = '8d7882cd74';</script>
 <style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{background:#1b1815}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -7920,9 +7920,10 @@ async function rvSend(fam) {
 }
 // The entry: a button in the tester box, beside the Gallery.
 renderTesters = ((orig) => function () { orig(); if ($('toReview') || !$('testers')) return;
-  const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button id="toReview" type="button" class="grow">Family review</button>';
+  const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button id="toReview" type="button" class="grow">Family review</button><button id="toLadders" type="button" class="grow">Kit ladders</button>';
   const g = $('toGallery')?.closest('.row'); if (g) g.after(row); else $('testers').appendChild(row);
   $('toReview').onclick = () => { RV.fam = null; openReview(); };
+  $('toLadders').onclick = () => { const i = rvPages('riffraff').findIndex((p) => p.id === 'ladintro'); openReview('riffraff', Math.max(0, i)); window.scrollTo(0, 0); };
   // Everything he has written that is only on this phone (review answers, fight notes, feedback), handed to the share sheet in one go.
   const row2 = document.createElement('div'); row2.className = 'row'; row2.innerHTML = '<button id="shareNotes" type="button" class="grow">Share my notes</button>'; row.after(row2);
   $('shareNotes').onclick = async () => { const parts = [];
