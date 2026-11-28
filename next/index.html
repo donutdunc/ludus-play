@@ -2533,6 +2533,90 @@ html.floors-painted body .board#board[data-arena="dregs"] { background-image: li
 :root body .frow.slim .pk .ktag { background: rgba(255,236,200,.07); color: var(--ink-2) !important; box-shadow: inset 0 0 0 1px rgba(239,230,208,.22); font-weight: 500; }
 :root body #muster .piece.frow.slim.in .pk .ktag { background: rgba(226,181,62,.16); color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(226,181,62,.5); }
 :root body #muster .piece.frow.slim.cant .ph > svg, :root body #muster .piece.frow.slim.cant .ktag { opacity: 1; }
+
+/* ======== FINISH (28 Nov): defects found by the look check and by eye, fixed at the source ======== */
+/* The fight card is a column that scrolls: no row of it may be squeezed to nothing (the "Going for" line was 0.2px tall when the card was full). */
+:root body .drill > * { flex-shrink: 0; }
+/* A painted counter's lines are numbers a player reads: body size, on a dark tab so they hold against any floor. */
+:root body .kinpool.painted .plines { gap: 2px; }
+:root body .kinpool.painted .plines b { font: 700 13px/1 var(--f-ui); padding: 2px 4px; border-radius: 3px; background: rgba(13,9,6,.86); box-shadow: 0 0 0 1px rgba(233,205,132,.25); text-shadow: none; color: #efe3c8; }
+:root body .kinpool.painted .plines b.got { color: #c8b894; } :root body .kinpool.painted .plines b.next { color: var(--pay); box-shadow: 0 0 0 1px var(--pay); }
+/* A point made or spent pops at the counter's own scale: the size of its count, not a headline over the board. */
+:root body .kinpop { font: 700 17px/1 var(--f-ui); font-variant-numeric: lining-nums; padding: 1px 5px; border-radius: 4px; background: rgba(13,9,6,.9); text-shadow: none; }
+@keyframes kinIn { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.8); } 25% { opacity: 1; transform: translate(-50%, -125%) scale(1.08); } 75% { opacity: 1; transform: translate(-50%, -120%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(.8); } }
+@keyframes kinOut { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.8); } 20% { opacity: 1; transform: translate(-50%, -125%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -200%) scale(1); } }
+body.resulted .kinpop { display: none; }
+/* The reveal: the rival's counter comes out of the dark with the rival, so the name that lands on the dark never crosses it. */
+#board:has(> #veil.named:not(.lift)) > #kin1 { visibility: hidden; }
+:root body #veil .vtx i { font-size: 13px; letter-spacing: .16em; }
+/* The plaque over the gate: "Tonight" is a caption a player reads, not a smudge on the soot. */
+:root body .spot .shade i { font-size: 12px; letter-spacing: .2em; }
+:root body .spot[data-arena="dregs"] .shade i { color: #d4ad5a; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+/* The bar's names (see fitWho in app.js): each name as wide as it is; two lines only when even the short forms do not fit. */
+:root body .spot .who:not(.kick) b { max-width: none; flex: 0 0 auto; overflow: visible; text-overflow: clip; white-space: nowrap; }
+:root body .spot .who:not(.kick) b:has(> b.cross) { flex: 0 1 auto; white-space: normal; text-wrap: balance; }
+:root body .spot .who.two { flex-direction: column; align-items: center; line-height: 1.08; }
+:root body .spot .who.two b { max-width: 100%; }
+:root body .spot .who.two .dir { margin: -1px 0; font-size: 11px; line-height: 1; transform: rotate(90deg); }
+:root body .spot .mid.who2 .act.hit, :root body .spot .mid.who2 .act.crit { font-size: 26px; }
+:root body .spot .mid.who2.big .act { font-size: 36px; } :root body .spot .mid.who2.kill .act { font-size: 28px; }
+:root body .spot .mid.who2 .sm { -webkit-line-clamp: 1; }
+/* A chip shared by some of his kits, said once above them with the kits that differ (kitSplit `some`). */
+:root body .fall-some { display: inline-flex; align-items: center; gap: 6px; } :root body .fall-some > em { font: 500 14px/1.2 var(--f-ui); font-style: normal; color: var(--ink-2); }
+:root body .fall-some { flex: 0 0 100%; } :root body .fall-some > em b { font: 400 15px/1.2 var(--f-display); color: var(--ink); }
+/* The pool counter is seated in the frame (28 Nov, finish): a plaque of the frame's own wood round the inlay, its dark edge the frame's edge,
+   so the rail widens to hold it instead of a slot floating across the rail. Nothing under the board moves and the board keeps its size. */
+:root body .kinpool.inlay { border-radius: 5px; box-shadow: inset 0 1px 3px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,220,160,.06), 0 0 0 1.5px #14110e, 0 0 0 5px var(--rim, #5a3a1c), 0 0 0 6.5px #14110e, 0 3px 6px 6px rgba(0,0,0,.3); }
+:root body #kin0.inlay { bottom: -13px !important; } :root body #kin1.inlay { top: -13px !important; }
+/* On the small phone the board is narrower than the full counter: the same counter, closer set, and the count past ten (when there is one) on
+   its own tab just past the end, so the plaque is never wider than the board it is seated in. */
+@media (max-height: 760px) {
+  :root body .kinpool.inlay { gap: 6px; padding: 0 8px; }
+  :root body .kinpool.inlay i { font-size: 12px; letter-spacing: .08em; }
+  :root body .kinpool.inlay .lpegs { gap: 3px; } :root body .kinpool.inlay .lpegs b { width: 7px; height: 7px; }
+  :root body .kinpool.inlay em.lnum { position: absolute; left: 100%; margin-left: 9px; min-width: 0; padding: 2px 4px; border-radius: 3px; background: #160f08; box-shadow: 0 0 0 1.5px #14110e; }
+}
+/* A fallen fighter's marker lies under every standing piece and is quieter than any of them (28 Nov, finish): it is history, not a player. */
+:root body #tokens .tok.dead { z-index: 1 !important; opacity: .58; filter: saturate(.35) brightness(.82); pointer-events: none; }
+/* The plaque held over the gate during the reveal is the same dark plaque as at formation: its caption is gold on soot there too. */
+html:root body .spot[data-arena] .shade.held i, html:root body .spot .shade.held i { color: #d4ad5a; }
+/* The squad screen's bill card sticks a tab's height below the lintel, so its way tab is never under the lintel, and the table shows through a
+   strip there as it does over the fight: rows scrolling up pass under the strip, never beside the tab. */
+html:root body.mustering #muster .meter { top: calc(var(--lintel) + 14px) !important; z-index: 7; }
+html.tabled body.mustering::after { content: ''; position: fixed; z-index: 5; inset: 0; pointer-events: none; --cover: 14px;
+  background: radial-gradient(90% 60% at 30% 20%, rgba(255,176,84,.10), transparent 60%), radial-gradient(120% 78% at 50% 42%, transparent 38%, rgba(6,4,2,.8)), linear-gradient(rgba(23,17,11,.45), rgba(23,17,11,.45)), var(--table) center top / cover no-repeat, #17110b;
+  clip-path: inset(var(--lintel) 0 calc(100% - var(--lintel) - var(--cover)) 0); }
+:root body .fall-h.sub { margin-top: 4px; }
+:root body .fall-some > em b { font: 600 14px/1.2 var(--f-ui); color: var(--ink); }
+:root body .fall-w { flex: none; white-space: nowrap; } :root body .fall-some { flex-wrap: nowrap; } :root body .fall-some > em { min-width: 0; }
+/* The result's word sits inside its laurel at every size (28 Nov, finish): the wreath's opening is about 0.6 of its width, so the word is sized
+   to the wreath, not to the card; on the small phone the compact crest is a step smaller so the plan's line and a Call to Arms both fit. */
+:root body #spoils.crestcard .crest.won b { font-size: 36px; letter-spacing: 0; }
+:root body #spoils.crestcard.more .crest.won b { font-size: 27px; }
+:root body #spoils.crestcard.tight .crest.won b { font-size: 19px; }
+@media (max-height: 760px) {
+  :root body #spoils.crestcard.more .crest.won .cw { width: 190px; height: 146px; } :root body #spoils.crestcard.more .crest.won b { font-size: 22px; }
+  :root body #spoils.crestcard.more .crest.lost b { font-size: 34px; }
+}
+:root body #spoils.crestcard.tighter { padding-top: 4px; padding-bottom: 8px; }
+:root body #spoils.crestcard.tighter .crest.won .cw { width: 124px; height: 94px; } :root body #spoils.crestcard.tighter .crest.won b { font-size: 16px; } :root body #spoils.crestcard.tighter .crest.lost b { font-size: 28px; }
+:root body #spoils.crestcard.tighter .crest .cfoe { font-size: 14px; } :root body #spoils.crestcard.tighter .rest { margin-top: 6px; gap: 4px; } :root body #spoils.crestcard.tighter #lookBack { margin-top: 4px; }
+/* Ferocity pips stand beside the base, not over its ring, a size up so a full stack and the notch for his line read at arm's length. */
+:root body .tok .ferc { right: -4px; bottom: 26%; gap: 2px; }   /* above the ring line, where the neighbour is narrower */
+:root body .tok .ferc b { width: 9px; height: 5px; border-radius: 1.5px; }
+:root body .tok .ferc.lined b.ln.next { box-shadow: 0 0 0 1px #14110e, 0 0 0 2.5px var(--pay); }
+/* The gallery's two columns (what makes the pool, what it buys) in the game's face like every other line, not the browser's fallback. */
+:root body #gal .gtwo p { font: 500 15px/1.3 var(--f-ui); color: var(--ink-2); margin: 0 0 6px; }
+/* The reveal clears the clock strip the way every screen does (the app's inset where it gives one), and its kit card is the sheet's card. */
+#rite { padding-top: calc(var(--inset, env(safe-area-inset-top, 0px)) + 20px); }
+@media (max-height: 700px) { #rite { padding-top: calc(var(--inset, env(safe-area-inset-top, 0px)) + 12px); } }
+:root body #rite .rkit.base .kit.kc { width: 100%; box-sizing: border-box; text-align: left; }
+/* The kill card (a blow that drops him): the stamp under the number is the display face at its legal size, in a red that holds on the sand,
+   and on the small phone the number steps down so the stamp never runs into it. */
+:root body [data-look="lino"] .spot .mid.kill .sm, [data-look="lino"] body .spot .mid.kill .sm, :root body .spot .mid.kill .sm { font-size: 15px; color: #73120c; }
+:root body .spot .mid.kill .sm b.fold { font-size: inherit; }
+@media (max-height: 760px) { [data-look="lino"] body.fighting .spot .mid.kill .act, :root body.fighting .spot .mid.kill .act { font-size: 22px; line-height: 1; } :root body .spot .mid.kill .sm { line-height: 1.05; } }
+:root body #gal p.gnote { font-family: var(--f-ui); }   /* the gallery's note in the game's face, like its other lines */
 </style>
 
 <div class="wrap">
@@ -4056,6 +4140,27 @@ function spot(a, t, big, small, tone, why, more, title) {
       <div class="act ${tone ?? ''}">${big ?? ''}</div><div class="sm">${small ?? ''}${more ? `<span class="more">${small ? ' · ' : ''}${more}</span>` : ''}</div>${why ? `<div class="sm why">${why}</div>` : ''}</div>
     ${slot(R)}`;
 }
+/* A name on the bar is never cut (28 Nov, finish). The two names share the row as they need, not half each; if they still do not fit, the
+   longer is said without its kind word or epithet ("Kobold Shaman" is "Shaman", "Mortua, the Necromancer" is "Mortua", "Town Militia IV" is
+   "Militia IV"), then the other; if even that does not fit, each name takes its own line and the number under them steps down a size. */
+const shortNames = (n) => { const m = /^(.*?)((?:\s+[IVX]+)?)$/.exec(n), base = m[1], num = m[2] ?? '', out = [n];
+  const s1 = base.replace(/,?\s+the\s+.*$/i, '').replace(/\s+of\s+(the\s+)?.*$/i, '').replace(/^The\s+/, '');
+  if (s1 && s1 !== base) out.push(s1 + num);
+  const w = s1.split(/\s+/); if (w.length > 1) { const last = w[w.length - 1]; out.push(last[0].toUpperCase() + last.slice(1) + num); }
+  return [...new Set(out)]; };
+function fitWho() {
+  const who = document.querySelector('#spot .mid:not(.all) .who'); if (!who) return;
+  const bs = [...who.children].filter((x) => x.tagName === 'B' && !x.querySelector('.cross') && x.textContent.trim()), over = () => who.scrollWidth > who.clientWidth + 0.5;
+  if (!over()) return;
+  const lv = bs.map((b) => ({ b, names: shortNames(b.textContent.trim()), at: 0 }));
+  for (let k = 0; k < 6 && over(); k++) { const next = lv.filter((x) => x.at < x.names.length - 1).sort((x, y) => y.b.offsetWidth - x.b.offsetWidth)[0]; if (!next) break; next.b.textContent = next.names[++next.at]; }
+  if (!over()) return;
+  // Two lines: each name whole (or without its epithet, if even one line is too narrow for it), and the line under them a size down.
+  for (const x of lv) { x.b.textContent = x.names[0]; }
+  who.classList.add('two'); who.closest('.mid')?.classList.add('who2');
+  for (const x of lv) for (let k = 1; k < x.names.length && x.b.scrollWidth > x.b.clientWidth + 0.5; k++) x.b.textContent = x.names[k];
+}
+spot = ((orig) => function (...a) { orig(...a); try { fitWho(); } catch (e) { console.error(e); } })(spot);
 /** Why a move fired, how long its effect lasts, and when it can fire again. */
 function whyOf(e) {
   const def = Object.values(E.ACTIVE_DEF).find((d) => d.name === e.label); if (!def) return { lasts: '', why: '' };
@@ -4331,12 +4436,17 @@ function kinPop(side, txt, gain, n) { const el = $('kin' + side); if (!el || el.
   el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   const p = document.createElement('div'); p.className = 'kinpop ' + (gain ? 'gain' : 'spend');
   // On the Kinship slat the painted peg itself jumps out of its hole: the hole it fills (made) or the one it leaves (spent).
-  const k = gain ? n - 1 : n, slat = el.classList.contains('kin') && typeof PIECE_ART !== 'undefined' && PIECE_ART._kinship_full && k >= 0 && k < KIN_CUTS.length - 1;
+  const k = gain ? n - 1 : n, slat = el.classList.contains('kin') && !el.classList.contains('painted') && typeof PIECE_ART !== 'undefined' && PIECE_ART._kinship_full && k >= 0 && k < KIN_CUTS.length - 1;
   let cx = r.left + r.width / 2;
   if (slat) { const a = KIN_CUTS[k] / 100 * r.width, w = (KIN_CUTS[k + 1] - KIN_CUTS[k]) / 100 * r.width; cx = r.left + a + w / 2;
     p.classList.add('peg'); Object.assign(p.style, { width: `${w}px`, height: `${r.height}px`, backgroundImage: `url(${PIECE_ART._kinship_full})`, backgroundSize: `${r.width}px ${r.height}px`, backgroundPosition: `${-a}px 0` }); }
   else p.textContent = txt;
-  p.style.left = `${cx}px`; p.style.top = `${r.top + r.height / 2 + window.scrollY}px`; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); }
+  // On an inlay the point pops from the peg it filled or left (28 Nov, finish), at the size of the count, just over the counter.
+  let cy = r.top + r.height / 2;
+  if (!slat && el.classList.contains('inlay')) { const pegs = el.querySelectorAll('.lpegs b'), q = pegs[Math.max(0, Math.min(pegs.length - 1, gain ? n - 1 : n))]?.getBoundingClientRect(); if (q?.width) cx = q.left + q.width / 2; cy = el.id === 'kin1' ? r.bottom + 18 : r.top + 2; }   // the rival's pops rise into the board, never onto the bar above it
+  if (!slat && el.classList.contains('painted')) { cx = r.left + r.width / 2; cy = el.id === 'kin1' ? r.bottom + 34 : r.top - 6; }   // under the rival's painted cups or warren (it rises about 25px as it plays) or over yours: never on the count cut into them
+  if (document.body.classList.contains('resulted')) return;
+  p.style.left = `${cx}px`; p.style.top = `${cy + window.scrollY}px`; document.body.appendChild(p); setTimeout(() => p.remove(), 1100); }
 resetState = ((orig) => function () { orig(); kinClear(); })(resetState);
 setupFight = ((orig) => function (res) { kinClear(); return orig(res); })(setupFight);
 go = ((orig) => function (step) { if (step !== 'fight') kinClear(); return orig(step); })(go);
@@ -4410,6 +4520,15 @@ foldOf = ((orig) => function (e) { const pays = PAY.res === P.res ? PAY.at.get(e
   const have = new Set(pays.map((p) => p.label)), rest = (orig(e).match(/<b class="fold">([^<]*)<\/b>/g) ?? []).map((x) => x.replace(/<[^>]+>/g, '')).filter((w) => !have.has(w) && !(w === 'Cruel' && have.has('War drum')));
   return rest.map((n) => `<b class="fold">${n}</b>`).join(' '); })(foldOf);
 
+/* (28 Nov, finish) One card for a man who feeds on a pool: the heal it bought, with the word for it, as a single beat. Before, the bar showed
+   "Feeds / feeds on the Toll" with no number, then a plain "+20 patched up". And a paid word already in the line is not said twice
+   ("Ferocity · 3 Ferocity: he does not miss"). */
+spotArgs = ((orig) => function (e) {
+  const a = orig(e); if (!a || !P.res) return a;
+  if (e.kind === 'heal') { const ev = P.res.events, i = ev.indexOf(e); for (let k = i - 1; k >= 0 && k >= i - 4; k--) { const x = ev[k]; if (x.kind === 'trigger' && /^feeds on/.test(x.note ?? '') && x.aid === (e.aid ?? e.tid)) { const pool = (/on (?:the )?(\w+)/.exec(x.note)?.[1] ?? 'Toll'); const out = [...a]; out[3] = `<b class="fold pay pay-${payKey(pool)}">Feeds</b> ${x.note.replace(/^feeds /, '')}`; return out; } if (x.kind === 'attack' || x.kind === 'turn') break; } }
+  if (e.kind === 'heal' && e.label === 'Feeds on it' && a[3] === 'patched up') { const out = [...a]; out[3] = (e.aid != null && e.aid !== e.tid) ? `<b class="fold pay pay-spite">Feeds on it</b> · from ${spotName(e.aid)}'s blow` : '<b class="fold pay pay-spite">Feeds on it</b>'; return out; }   // the trophy rack's heal, named as itself, not as a patch-up
+  if (e.kind === 'active' && typeof a[3] === 'string') { const m = /^<b class="fold pay [^"]*">([^<]+)<\/b> · (.*)$/.exec(a[3]); if (m && m[2].includes(m[1])) { const out = [...a]; out[3] = m[2]; return out; } }
+  return a; })(spotArgs);
 // ---------- A pool's lines (28 Nov, proposal; presentation only) ----------
 // A way that builds its pool is waiting for a number: Flamma's forms, the Moneylender's full purse, Hrak's five, Ssiva's six, Lupa's howl.
 // Your squad's lines (src/stance.ts squadLines) are notched on the pool's counter, the nearest one not yet reached picked out; a beast's own
@@ -4533,7 +4652,7 @@ function renderDrill() {
         <div class="dhp ${st.side === 0 ? 'mine' : ''}"><i><b style="width:${(hp / st.maxHp * 100).toFixed(0)}%"></b></i><span>${st.alive ? `${Math.round(hp)} / ${Math.round(st.maxHp)} HP` : 'Down'}</span></div></div>
       <button id="drillX" aria-label="Close">✕</button></div>
     ${st.alive ? `<div class="dgo"><span>Going for</span><b>${tg?.alive ? tg.name : tg ? `picks again (${tg.name} is down)` : 'nobody yet'}</b>${tg?.alive && st.why ? `<small>${String(st.why).replace(/^Targets?:\s*/i, '').toLowerCase()}</small>` : ''}</div>` : ''}
-    ${st.alive ? (kept + stats + crowd || '<div class="dst none"><span>Nothing on him right now.</span></div>') : ''}
+    ${st.alive ? (kept + stats + crowd || '<div class="dst none"><span>Nothing on this fighter right now.</span></div>') : ''}
     ${cr ? drillStats(cr.r, st, packOf(team, st.idx, st.side)) + (cr.kit = pieceKit(b, cr.chips)).html : ''}`;
   $('drill').hidden = false;
   $('drillX').onclick = closeDrill;
@@ -4753,7 +4872,7 @@ renderCard = ((orig) => function () {
   card.classList.toggle('over', on); if (!on) { card.style.cssText = ''; return; }
   const r = $('board').getBoundingClientRect();
   card.style.cssText = `top:${r.top + window.scrollY + 6}px;left:${r.left + 6}px;width:${r.width - 12}px;max-height:${Math.round(r.height * 0.62)}px`;
-  card.insertAdjacentHTML('afterbegin', '<button id="cardShut" aria-label="Close the card">×</button>');
+  card.insertAdjacentHTML('afterbegin', '<button id="cardShut" aria-label="Close the card">✕</button>');
   $('cardShut').onclick = () => { S.sel = null; if (S.step === 'formation') renderFormation(); else renderCard(); };
 })(renderCard);
 /** Formation's top bar: the fight's bar, in the fight's place, holding the way back and what to do here. */
@@ -5288,7 +5407,8 @@ renderMeter = ((orig) => function () {
   if (info && fam && !E.FACTIONS[fam].neutral) { const k = S.mine.units.filter((u) => E.fieldable(S.myDoc, u.template) === 'neutral').length, any = G.fighters.some((f) => E.fieldable(S.myDoc, f.template) === 'neutral');
     info.innerHTML = any ? `<span class="nw">Hired <b>${k}</b> / 3</span>` : ''; info.classList.toggle('full', k >= 3); }
   // The squad's way, if it is one, in small letters where the hired count would be; the hired count wins when he has hired anyone.
-  const sw = squadWay(); if (info && sw && !info.querySelector('.nw b')?.textContent.match(/[1-9]/)) { info.innerHTML = `<span class="sway">${sw}</span>`; info.classList.remove('full'); }
+  // (28 Nov, finish) The way is now a tab on the card's edge, so it no longer takes the hired count's place: the count stays, in every state.
+  const sw = squadWay(); if (info && sw) info.insertAdjacentHTML('beforeend', `<span class="sway">${sw}</span>`);
 })(renderMeter);
 function renderRosterScreen() {
   const rumour = nextDoctore();
@@ -5432,16 +5552,30 @@ const kitSplit = (lists, kits, rules) => {
   const isCommon = (k) => common.some((c) => lab(c) === lab(k));
   const ways = kits.map((k) => kitWay(k.id)), oneWay = new Set(ways).size === 1 && ways[0] && ways[0] !== 'any' ? ways[0] : '';
   const oneRule = new Set(rules).size === 1 ? rules[0] : null;
+  // A way two or more kits share but not all is said once too, with the kits it belongs to (28 Nov, finish).
+  const someWays = new Set(oneWay || n < 3 ? [] : ways.filter((w, j) => w && w !== 'any' && ways.indexOf(w) !== j));
+  /* A chip on some of his kits but not all (Caecus is Blind in two kits of three) is said once too, above the kits, with the kits that differ
+     (28 Nov, finish): "Blind, except in I think he's peeking". No chip says the same thing twice on one sheet. */
+  const some = []; if (n > 2) for (const l of lists) for (const k of l) { if ((k.cls === 'gear' && !k.kind) || isCommon(k) || some.some((x) => lab(x.k) === lab(k))) continue;   // a number a kit changes stays on that kit: two kits with Reach −1 share a number, not a rule
+    const has = lists.map((x) => x.some((y) => lab(y) === lab(k))), c = has.filter(Boolean).length; if (c >= 2 && c < n) some.push({ k, has }); }
+  const isSome = (k) => some.some((x) => lab(x.k) === lab(k));
   const per = lists.map((l, i) => { const seen = new Set(), own = [], gear = [];
     for (const k of l) { if (isCommon(k) || seen.has(lab(k))) continue; seen.add(lab(k)); (k.cls === 'gear' && !k.kind ? gear : own).push(k); }
     const named = own.find((k) => lab(k) === kits[i].name.toLowerCase()), main = named ?? own.find((k) => k.kind === 'Move') ?? own.find((k) => k.kind !== 'Keyword');   // Steady is a word about his body, not what the kit does
     const others = lists.filter((x, j) => j !== i), missing = n > 1 ? [...new Set(others.flatMap((x) => x.filter((k) => k.cls !== 'gear' && !isCommon(k)).map((k) => k.label)))].filter((lb) => !l.some((k) => k.label === lb) && others.every((x) => x.some((k) => k.label === lb))) : [];
     const line = main ? main.body : missing.length ? `Not ${missing.map((x) => x.toLowerCase()).join(', not ')}.` : '';
-    return { own: own.filter((k) => k !== named), gear, line, way: oneWay ? '' : ways[i], rule: oneRule === null ? rules[i] : '' }; });
-  return { common, per, way: oneWay, rule: oneRule };
+    return { own: own.filter((k) => k !== named && !isSome(k)), gear, line, way: oneWay || someWays.has(ways[i]) ? '' : ways[i], rule: oneRule === null ? rules[i] : '' }; });
+  // Each kit's one line says what that kit does: where two kits would carry the same line (Pup's kits all bond beasts), a kit says its own
+  // ability instead, the first of its own chips whose words no other kit carries (28 Nov, finish).
+  per.forEach((p, i) => { if (!p.line || !per.some((q, j) => j !== i && q.line === p.line)) return;
+    const alt = p.own.find((k) => k.body && k.kind !== 'Keyword' && !per.some((q, j) => j !== i && (q.line === k.body || q.own.some((x) => x.body === k.body))));
+    if (alt) p.line = alt.body; });
+  return { common, per, way: oneWay, rule: oneRule, some: some.map(({ k, has }) => { const no = kits.filter((_, j) => !has[j]).map((x) => x.name), yes = kits.filter((_, j) => has[j]).map((x) => x.name);
+    return { k, note: no.length < yes.length ? `not in <b>${no.join('</b> or <b>')}</b>` : `only in <b>${yes.join('</b> and <b>')}</b>` }; }),
+    someWays: [...someWays].map((w) => ({ w, note: `in <b>${kits.filter((_, j) => ways[j] === w).map((x) => x.name).join('</b> and <b>')}</b>` })) };
 };
 /** The line above the kits: what holds in every kit (his family's rule, his way if every kit shares it, his targeting if it never changes). */
-const everyKitHtml = (sp, n) => (sp.common.length || sp.way || sp.rule ? `<div class="fall"><span class="fall-h">${n > 1 ? 'In every kit' : 'His kit'}</span>${sp.common.map(kkeyOf).join('')}${sp.rule ? `<span class="fall-t">${sp.rule}</span>` : ''}${sp.way ? `<span class="fall-w">${sp.way}</span>` : ''}</div>` : '');
+const everyKitHtml = (sp, n) => (sp.common.length || sp.way || sp.rule || sp.some?.length || sp.someWays?.length ? `<div class="fall"><span class="fall-h">${n > 1 ? 'In every kit' : 'His kit'}</span>${sp.common.map(kkeyOf).join('')}${sp.rule ? `<span class="fall-t">${sp.rule}</span>` : ''}${sp.way ? `<span class="fall-w">${sp.way}</span>` : ''}${sp.someWays?.length || sp.some?.length ? '<span class="fall-h sub">In some kits</span>' : ''}${(sp.someWays ?? []).map((x) => `<span class="fall-some"><span class="fall-w">${x.w}</span><em>${x.note}</em></span>`).join('')}${(sp.some ?? []).map((x) => `<span class="fall-some">${kkeyOf(x.k)}<em>${x.note}</em></span>`).join('')}</div>` : '');
 /** One kit card. `tag` is the button or div, `attrs` its attributes; `tail` what follows the price (a lock, the notches toward it). */
 const kitCardHtml = (k, p, { tag = 'button', attrs = '', price = '', tail = '', worn = false } = {}) => `<${tag} class="kit kc${worn ? ' worn' : ''}" ${attrs}>${p.way && p.way !== 'any' && !p.own.some((k) => k.label.toLowerCase() === p.way.toLowerCase()) ? `<i class="kway">${p.way}</i>` : ''}<span class="kc-top"><b class="kc-name">${k.name}</b>${p.rule ? `<i class="kc-rule">${p.rule}</i>` : ''}<em class="kc-price">${price}</em></span>${p.line ? `<span class="kc-line">${p.line}</span>` : ''}${p.own.length || p.gear.length ? `<span class="kkeys">${[...p.own, ...p.gear].filter((k, i, a) => a.findIndex((x) => x.label.toLowerCase() === k.label.toLowerCase()) === i).map(kkeyOf).join('')}</span>` : ''}${tail}</${tag}>`;
 /** A piece's one kit, the same object as a kit card on the sheet: its name, one plain line (its own ability's description), then its
@@ -5695,6 +5829,14 @@ function riteKit(f) {
   const gear = [kkey('gear', '', kr.weapon.name, '', `${kr.weapon.name}: ${kr.weapon.range > 1 ? `reaches ${kr.weapon.range} squares` : 'hits the square in front of him'}.`, ''), kr.block > 0 ? kkey('gear', '', `Block ${Math.round(kr.block * 100)}%`, '', 'Chance to take a hit on the shield.', '') : ''].join('');
   return `<div class="rkit base"><small>His kit</small><div class="kit"><b>${b.name}<i class="ktg">${rule ? `Targets ${rule}` : 'Stays back'}</i></b><span>${b.role ?? ''}</span>${kitKeys(kr, ku, kr).replace('<span class="kkeys">', `<span class="kkeys">${gear}`)}<em>${cost(ku)}</em></div></div>`;
 }
+/** (28 Nov, finish) The kit he arrives in, as the very card on his sheet: name, one plain line of what it does, its own chips, its price.
+ *  The reveal used to draw an older card (a row of chips and no line), so one fighter looked like two objects. */
+function riteKitCard(f) {
+  try { const kits = E.kitsOf(f), i = Math.max(0, kits.findIndex((k) => k.id === f.loadout)); if (!kits.length) return riteKit(f);
+    const pairs = kits.map((k) => { const ku = E.fighterUnit({ ...f, loadout: k.id }); return [E.resolveUnit(ku), ku]; });
+    const sp = kitSplit(pairs.map(([kr, ku]) => kitKeyList(kr, ku, pairs[0][0])), kits, pairs.map(([kr, ku]) => (kr.gift?.safe ? 'Stays back' : `Targets ${ORDER_HELP[ku.tactic ?? defaultOrder(kr)][0].toLowerCase()}`)));
+    const per = { ...sp.per[i], own: [...sp.common, ...sp.per[i].own], rule: sp.rule ?? sp.per[i].rule, way: sp.way || sp.per[i].way };
+    return `<div class="rkit base"><small>His kit</small>${kitCardHtml(kits[i], per, { tag: 'div', price: `${cost(pairs[i][1])}` })}</div>`; } catch (e) { console.error(e); return riteKit(f); } }
 /** Play the answer to the call just sounded (lastCall). */
 function rite(onDone) {
   if (lastCall?.doc) return riteDoctore(onDone);
@@ -5709,7 +5851,7 @@ function rite(onDone) {
     <div class="rface">${art ? `<img src="${art}" alt="">` : ''}</div></div>
     <div class="rwho"><b>${f.name}</b><span>${t.name} · ${E.FACTIONS[t.faction]?.name ?? ''}</span>
       <p>${dup ? '<em>Already yours</em>' : m.line}</p>${lastCall.brings ? `<p class="rbrings"><em>${E.DOCTORE_BY_ID[lastCall.brings].name} came too.</em> ${E.FACTIONS[E.DOCTORE_BY_ID[lastCall.brings].faction]?.name ?? ''} can fight for you now.</p>` : ''}</div>
-    <div class="rmore">${dup ? riteNotch(f) : riteStats(E.resolveUnit(unitOf(f))) + riteKit(f)}</div>
+    <div class="rmore">${dup ? riteNotch(f) : riteStats(E.resolveUnit(unitOf(f))) + riteKitCard(f)}</div>
     <button class="plate" id="riteGo">Go on</button>`;
   const at = (ms, fn) => R.timers.push(setTimeout(() => { if (RITE === R && !R.over) fn(); }, ms)), on = (...k) => el.classList.add(...k), star = (k) => el.querySelectorAll('.rstars i')[k]?.classList.add('on');
   const end = () => { if (R.over) return; R.over = true; R.timers.forEach(clearTimeout); for (let k = 0; k < stars; k++) star(k); on('in', 'set', 'bare', 'known', 'token', 'done'); };
@@ -5960,11 +6102,15 @@ function fightDone(res) {
   let row = $('resultRow'); if (!row) { row = document.createElement('div'); row.id = 'resultRow'; board.after(row); }
   if (sp.parentElement !== board) board.appendChild(sp);
   const plan = planLine(res);
-  sp.innerHTML = `${crest(res)}${has || plan ? `<div class="rest">${plan}${P.spoils}</div>` : ''}<button id="lookBack">Watch it again</button>`; sp.hidden = false; sp.classList.remove('bare'); sp.classList.add('crestcard'); sp.classList.toggle('more', has);
+  sp.innerHTML = `${crest(res)}${has || plan ? `<div class="rest">${plan}${P.spoils}</div>` : ''}<button id="lookBack">Watch it again</button>`; sp.hidden = false; sp.classList.remove('bare', 'tight', 'tighter'); sp.classList.add('crestcard'); sp.classList.toggle('more', has);
   // The result never scrolls (24 Nov): with more under the crest it starts compact, and tightens again if it still does not fit.
   // The plan's line (28 Nov) is the first thing to go: if the card would scroll with it, it is left out.
-  requestAnimationFrame(() => { if (sp.scrollHeight > sp.clientHeight + 1 && sp.querySelector('.planline')) { const r = sp.querySelector('.rest'); sp.querySelector('.planline').remove(); if (r && !r.children.length) r.remove(); }
-    if (sp.scrollHeight > sp.clientHeight + 1) sp.classList.add('tight'); });
+  // (28 Nov, finish) The crest gives way before the words do: compact, then tight, and only then the plan's line; a last, tighter step keeps
+  // the card from ever scrolling (a joining doctore's voice on the small phone needed it).
+  requestAnimationFrame(() => { const over = () => sp.scrollHeight > sp.clientHeight + 1;
+    if (over()) sp.classList.add('more'); if (over()) sp.classList.add('tight');
+    if (over() && sp.querySelector('.planline')) { const r = sp.querySelector('.rest'); sp.querySelector('.planline').remove(); if (r && !r.children.length) r.remove(); }
+    if (over()) sp.classList.add('tighter'); });
   // The plaque goes back to the place while the result is on the board; it shows the play again if you watch it again.
   placePlaque();
   const bring = !P.again && G.bring?.length;
@@ -6921,7 +7067,7 @@ function beatStops(ev) {
     while (i < ev.length && !BEAT_HEAD.has(ev[i].kind)) i++; if (i >= ev.length) break;
     const head = ev[i++];
     // A man walking several tiles is one beat, not one a tile. So is everyone reacting to the same thing at once.
-    while (i < ev.length && (BEAT_TAIL.has(ev[i].kind) || ((head.kind === 'attack' || head.kind === 'dot') && ev[i].kind === 'death' && ev[i].tid === head.tid) || (head.kind === 'active' && ((ev[i].kind === 'attack' && ev[i].aid === head.aid && ev[i].label === head.label) || (ev[i].kind === 'death' && ev[i - 1] && i > 0 && ev.slice(Math.max(0, i - 4), i).some((x) => x.kind === 'attack' && x.aid === head.aid && x.label === head.label && x.tid === ev[i].tid)))) || (head.kind === 'move' && ev[i].kind === 'move' && ev[i].aid === head.aid && !ev[i].note === !head.note) || (head.kind === 'trigger' && sameTrig(ev[i], head)))) i++;
+    while (i < ev.length && (BEAT_TAIL.has(ev[i].kind) || (head.kind === 'trigger' && /^feeds on/.test(head.note ?? '') && (ev[i].kind === 'kin' || (ev[i].kind === 'heal' && (ev[i].aid ?? ev[i].tid) === head.aid))) || ((head.kind === 'attack' || head.kind === 'dot') && ev[i].kind === 'death' && ev[i].tid === head.tid) || (head.kind === 'active' && ((ev[i].kind === 'attack' && ev[i].aid === head.aid && ev[i].label === head.label) || (ev[i].kind === 'death' && ev[i - 1] && i > 0 && ev.slice(Math.max(0, i - 4), i).some((x) => x.kind === 'attack' && x.aid === head.aid && x.label === head.label && x.tid === ev[i].tid)))) || (head.kind === 'move' && ev[i].kind === 'move' && ev[i].aid === head.aid && !ev[i].note === !head.note) || (head.kind === 'trigger' && sameTrig(ev[i], head)))) i++;
     stops.push(i);
   }
   if (stops[stops.length - 1] !== ev.length) stops.push(ev.length);
@@ -6986,6 +7132,11 @@ renderCard = ((orig) => function () { orig(); if (!S.sel) return; const card = $
     cls.innerHTML = [kind, fam].filter(Boolean).join(' · '); const meta = document.createElement('div'); meta.className = 'pc-meta'; meta.innerHTML = `<span class="pc-stars">${'★'.repeat(starsOf(b))}</span>`; if (cost) { meta.appendChild(cost); } cls.after(meta); }
   const kit = card.querySelector('.pc-kit'); if (kit) { const pk = pieceKit(b, chipsFor(b, team).chips); kit.innerHTML = pk.html; wireChips(kit, pk.chips); }
 })(renderCard);
+/* A name is never cut and never runs under the close button (28 Nov, finish): on a narrow card a long single word steps down a size at a time,
+   never below the 15px floor for the display face. */
+function fitName(el, min = 15) { if (!el) return; el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + .5 && fs > min) { fs -= 1; el.style.fontSize = `${fs}px`; } }
+renderCard = ((orig) => function () { orig(); fitName($('card')?.querySelector('.pc-name')); })(renderCard);
 /* Painter's order on the board (27 Nov, look): a piece nearer the bottom of the board stands in front of the one behind it, whichever side
    it is on and whenever it moves; before, every rival piece was drawn over every one of yours because it came later in the page. */
 place = ((orig) => function (el, row, col) { orig(el, row, col); if (el?.classList?.contains('tok')) el.style.zIndex = String(10 + Math.round(row)); })(place);
