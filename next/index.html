@@ -15,7 +15,7 @@
 <title>Ludus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link id="fontCss" rel="stylesheet" media="print" onload="this.media='all'; window.__fontCss = true" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<script>window.LUDUS_BUILD = 'f9c697e746';</script>
+<script>window.LUDUS_BUILD = '0bef36a847';</script>
 <style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{background:#1b1815}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2980,6 +2980,18 @@ details.lad-sq > summary { align-items: stretch; } details.lad-sq > summary em {
 .lad-bench .lad-watch { min-height: 44px; flex: none; }
 .lad-kept { font: 600 13px var(--f-ui); font-style: normal; color: var(--gold); }
 .kc-line:empty { display: none; }
+/* 29 Nov: the ladder screens show the fighter as his card does: his portrait at the head, four big stat tiles on each kit, and the strip sorted
+   written / to write, by stars. */
+.lad-head.faced { align-items: center; gap: 12px; } .lad-head.faced > svg, .lad-head.faced > .tokw { transform: scale(.8); transform-origin: left center; margin-right: -8px; }
+.lad-face { flex: none; width: 96px; height: 116px; border-radius: 10px; overflow: hidden; border: 2px solid var(--gold-dim, #8a6d2b); background: #1b1815; } .lad-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kit.kc .lad-kst4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.kit.kc .lad-kst4 > span { display: flex; flex-direction: column; align-items: center; padding: 7px 2px 6px; border: 1px solid var(--line); border-radius: 9px; background: #1b1815; font: 600 12px/1.2 var(--f-ui); letter-spacing: .12em; color: var(--ink-2); }
+.kit.kc .lad-kst4 b { font: 700 24px/1.05 var(--f-ui); letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kit.kc .lad-kst { justify-content: space-around; margin-top: 5px; } .kit.kc .lad-kst > span { font-size: 13px; } .kit.kc .lad-kst b { margin: 0 0 0 4px; }
+.lad-tsec { flex: none; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); font: 700 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); padding: 0 2px; }
+.lad-tab { min-height: 90px; } .lad-tst { font: 10px/1 var(--f-ui); font-style: normal; color: var(--gold); letter-spacing: .04em; height: 10px; }
+.kit.kc .lad-kst4 > span { grid-column: auto; }
+.lad-head.faced { grid-template-columns: 96px 34px minmax(0, 1fr); }
 </style>
 
 <div class="wrap">
@@ -8048,11 +8060,13 @@ const rlFirst = (r) => (r.who ? E.LADDERS.find((x) => x.id === r.who[0]) : E.LAD
 const rlRungs = (l) => E.ladderRungs(l);   // lane peasants: a peasant's nine (Spec) come last, in ladderCards' order
 const rlKey = (l, r) => `rung:${rlFirst(r)?.id ?? l.id}:${r.status === 'spec' ? 'spec:' : ''}${r.kit}`;   // a spec kit may share a live kit's name
 const rlAsk = (l) => rlRungs(l).filter((r) => r.status !== 'live' && !r.unwritten && rlFirst(r)?.id === l.id);   // lane urchins: a tier not yet written is not asked
+/** The order he works in (29 Nov): the fighters whose kits he has written, then those still to write; within each, by stars. */
+const rlWritten = (l) => E.specKitsOf(l.id).length > 0;
+const rlOrder = () => [...E.LADDERS].map((l, i) => ({ l, i })).sort((a, b) => (rlWritten(b.l) - rlWritten(a.l)) || (a.l.stars - b.l.stars) || (a.i - b.i)).map((x) => x.l);
 rvPages = ((orig) => function (fam) {
   const pages = orig(fam); if (rvSteps(fam).length === RV_STEPS.length) return pages;
   const at = pages.findIndex((p) => p.id === 'verdict'), add = [{ ph: 4, id: 'ladintro', q: ['ladder:rule'] }];
-  for (const [g] of E.LADDER_GROUPS) { const men = E.LADDERS.filter((l) => l.group === g), parts = Math.ceil(men.length / LAD_PER);
-    for (let k = 0; k < parts; k++) { const part = men.slice(k * LAD_PER, (k + 1) * LAD_PER); add.push({ ph: 4, id: 'ladder', group: g, part: k + 1, parts, men: part.map((l) => l.id), q: part.flatMap((l) => rlAsk(l).map((r) => rlKey(l, r))) }); } }
+  for (const l of rlOrder()) add.push({ ph: 4, id: 'ladder', group: l.group, part: 1, parts: 1, men: [l.id], q: rlAsk(l).map((r) => rlKey(l, r)) });
   for (const t of E.DOCTORE_TWISTS) add.push({ ph: 4, id: 'ladtwist', twist: t.id, q: [`twist:${t.id}`] });
   add.push({ ph: 4, id: 'ladsquads', q: ['max:squads'] });
   add.push({ ph: 4, id: 'ladbench', q: [] });   // lane peasants: the ideas kept for other fighters
@@ -8063,9 +8077,12 @@ const rlPiece = (l) => { try { return l.concept ? tokenSvg(lookOf({ template: 'b
 /* ---- A rung as the game's own kit card (lane ladA, 28 Nov). Generic: E.ladderCards(l) gives every rung's card from its data (src/review.ts rungCard):
    the kit card (kitCardHtml, the sheet's own), his stats in that kit, the bill; its chips open the game's popup. Collapsed to one line each
    (name, bill, stance, tag); the first unanswered proposal opens by default, and a rung he opened or shut stays as he left it. ---- */
+/** His portrait, as on his sheet in the game; none for a man not painted yet. */
+const rlFace = (l) => { const c = E.CAST.find((x) => x.id === l.id), art = c ? artOf({ who: c.id, tid: c.icon ?? c.template }) : null; return art ? `<span class="lad-face"><img src="${art}" alt=""></span>` : ''; };
 const rlChip = (c) => ({ cls: c.pool ? 'pool' : 'counts', kind: c.cap, label: c.label, body: c.body, num: c.num });
-const rlStats = (st) => (st ? `<span class="lad-kst">${[['HP', st.hp], ['DMG', st.dmg], ['ARMOR', `${st.armor}%`], ['SPD', st.spd], ['REACH', st.reach]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join('')}</span>` : '');
-const rlMove = (st) => rlStats(st).replace(/<span><b>([^<]*)<\/b>REACH<\/span>/, (m) => `${m}<span><b>${st.move}</b>MOVE</span>`);   // lane urchins: the beggar's move is the point of his two forms
+// The stats as the game's fighter card shows them (29 Nov, owner: "the actual card view... so I can get their full vibe"): four big tiles, then the small row.
+const rlStats = (st) => (st ? `<span class="lad-kst4">${[['HP', st.hp], ['DMG', st.dmg], ['ARMOR', `${st.armor}%`], ['SPD', st.spd]].map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join('')}</span><span class="lad-kst">${[['MOVE', st.move], ['REACH', st.reach]].filter(([, v]) => v != null).map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</span>` : '');
+const rlMove = (st) => rlStats(st);   // lane urchins: the beggar's move is the point of his two forms
 const rlCardHtml = (c) => kitCardHtml({ name: rvEsc(c.name) }, { own: c.chips.map(rlChip), gear: [], line: rvEsc(c.line), way: '', rule: '' }, { tag: 'div', price: `${c.bill}`,
   tail: c.standing ? `<span class="lad-kst-h">Sitting</span>${rlMove(c.stats)}<span class="lad-kst-h">Standing, at 5 Kinship or more</span>${rlMove(c.standing)}` : rlStats(c.stats) });
 const rlOpenKey = (l, r) => `${l.id}:${r.status === 'spec' ? 'spec:' : ''}${r.kit}`;
@@ -8086,8 +8103,9 @@ function rlRung(l, r, a, card) {
 const rlDocMark = '<svg class="lad-tdm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="#e9cd84"/><path d="M3.5 21c.8-5 4.2-7.4 8.5-7.4s7.7 2.4 8.5 7.4z" fill="#e9cd84"/></svg>';
 const rlSqMark = '<svg class="lad-tdm" viewBox="0 0 24 24" aria-hidden="true"><g fill="#e9cd84"><circle cx="6" cy="9" r="2.6"/><circle cx="12" cy="7.5" r="2.8"/><circle cx="18" cy="9" r="2.6"/><path d="M1.5 19c.5-3.6 2.3-5.4 4.5-5.4s3 1 3.6 2.2c.8-2 2.3-3.4 2.4-3.4s1.6 1.4 2.4 3.4c.6-1.2 1.4-2.2 3.6-2.2s4 1.8 4.5 5.4z"/></g></svg>';
 function rlTabs(now, a) {
-  return `<div class="lad-tabs" role="tablist">${E.LADDERS.map((l) => { const q = rlAsk(l).map((r) => rlKey(l, r)), done = q.length && q.every((k) => a[k] != null);
-    return `<button type="button" role="tab" class="lad-tab${l.id === now ? ' now' : ''}${done ? ' done' : ''}" data-ladt="${rvEsc(l.id)}">${rlPiece(l)}<span>${rvEsc(l.name.replace(/^The /, '').split(',')[0])}</span></button>`; }).join('')}${E.DOCTORE_TWISTS.map((t) => `<button type="button" role="tab" class="lad-tab lad-tdoc${`twist:${t.id}` === now ? ' now' : ''}${a[`twist:${t.id}`] != null ? ' done' : ''}" data-ladt="twist:${rvEsc(t.id)}">${rlDocMark}<span>${rvEsc(t.carry.replace(/ \(new\)$/, '').replace(/^Mother /, '').split(' ')[0])}</span></button>`).join('')}<button type="button" role="tab" class="lad-tab lad-tdoc${now === 'squads' ? ' now' : ''}${a['max:squads'] != null ? ' done' : ''}" data-ladt="squads">${rlSqMark}<span>Squads</span></button><button type="button" role="tab" class="lad-tab lad-tdoc${now === 'bench' ? ' now' : ''}" data-ladt="bench">${rlSqMark}<span>Kept</span></button></div>`;
+  let sec = null; const lab = (l) => { const w = rlWritten(l); if (w === sec) return ''; sec = w; return `<span class="lad-tsec">${w ? 'Written' : 'To write'}</span>`; };
+  return `<div class="lad-tabs" role="tablist">${rlOrder().map((l) => { const head = lab(l); const q = rlAsk(l).map((r) => rlKey(l, r)), done = q.length && q.every((k) => a[k] != null);
+    return head + `<button type="button" role="tab" class="lad-tab${l.id === now ? ' now' : ''}${done ? ' done' : ''}" data-ladt="${rvEsc(l.id)}">${rlPiece(l)}<span>${rvEsc(l.name.replace(/^The /, '').split(',')[0])}</span><i class="lad-tst">${'★'.repeat(l.stars)}</i></button>`; }).join('')}${E.DOCTORE_TWISTS.map((t) => `<button type="button" role="tab" class="lad-tab lad-tdoc${`twist:${t.id}` === now ? ' now' : ''}${a[`twist:${t.id}`] != null ? ' done' : ''}" data-ladt="twist:${rvEsc(t.id)}">${rlDocMark}<span>${rvEsc(t.carry.replace(/ \(new\)$/, '').replace(/^Mother /, '').split(' ')[0])}</span></button>`).join('')}<button type="button" role="tab" class="lad-tab lad-tdoc${now === 'squads' ? ' now' : ''}${a['max:squads'] != null ? ' done' : ''}" data-ladt="squads">${rlSqMark}<span>Squads</span></button><button type="button" role="tab" class="lad-tab lad-tdoc${now === 'bench' ? ' now' : ''}" data-ladt="bench">${rlSqMark}<span>Kept</span></button></div>`;
 }
 rvPage = ((orig) => function (fam, pg, a) {
   if (pg.id === 'ladintro') {
@@ -8125,7 +8143,7 @@ rvPage = ((orig) => function (fam, pg, a) {
   if (pg.id === 'ladder') {
     const [, title, line] = E.LADDER_GROUPS.find(([g]) => g === pg.group), men = pg.men.map((id) => E.LADDERS.find((l) => l.id === id));
     return `${rlTabs(men[0].id, a)}<div class="rv-cap lad-grp">${rvEsc(title)}</div>
-      ${men.map((l) => `<div class="preq lad-man"><div class="lad-head">${rlPiece(l)}<span><b>${rvEsc(l.name)}</b><span class="gstars">${'★'.repeat(l.stars)}</span>${l.concept ? '<em class="lad-tag t-proposed">Concept</em>' : ''}</span></div>
+      ${men.map((l) => `<div class="preq lad-man"><div class="lad-head${rlFace(l) ? ' faced' : ''}">${rlFace(l)}${rlPiece(l)}<span><b>${rvEsc(l.name)}</b><span class="gstars">${'★'.repeat(l.stars)}</span>${l.concept ? '<em class="lad-tag t-proposed">Concept</em>' : ''}</span></div>
         ${l.note ? `<p class="lad-note">${rvEsc(l.note)}</p>` : ''}${(() => { const lc = E.ladderCards(l), all = rlRungs(l), one = (r) => rlRung(l, r, a, lc.cards[all.indexOf(r)]);
           const common = lc.common.length ? `<div class="fall"><span class="fall-h">In every rung</span>${lc.common.map((c) => kkeyOf(rlChip(c))).join('')}</div>` : '';
           const styles = E.specFantasiesOf(l.id);   // the owner's fantasies for him (SPEC_SETS), in his order
