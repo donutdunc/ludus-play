@@ -15,7 +15,7 @@
 <title>Ludus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link id="fontCss" rel="stylesheet" media="print" onload="this.media='all'; window.__fontCss = true" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<script>window.LUDUS_BUILD = 'eaccb3f85d';</script>
+<script>window.LUDUS_BUILD = '5378a8482e';</script>
 <style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{background:#1b1815}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2952,6 +2952,14 @@ details.lad-sq > summary { align-items: stretch; } details.lad-sq > summary em {
 .lad-r.s-max > details > summary.lad-rt { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }   /* the maximum's one line (lane ladA card, maxrungs' Max) */
 .lad-body .lad-of { padding-left: 0; }
 .preq.lad-man .lad-body p.lad-of { padding-left: 0; }
+/* 28 Nov, seen on the phone: Back/Next sat in the middle of an open kit card. Safari let the review's column squeeze its page (and the page squeeze its
+   cards) below their content, so the content spilled past the page's box and the bar, which follows the page, landed on top of it. Nothing in the
+   review's columns may shrink. */
+#reviewScr > *, #reviewScr .rv-page > *, #reviewScr .lad-man > *, #reviewScr .lad-rs > * { flex-shrink: 0; }
+#reviewScr .rv-page, #reviewScr .lad-man { min-height: min-content; }
+/* And the bar no longer rides the page at all: Safari can leave a sticky bar where it was when a rung above it opens. It is fixed to the foot of the
+   screen; the review keeps its bottom padding so the last card clears it. */
+#reviewScr .rv-nav { position: fixed; left: max(16px, calc(50vw - 240px + 16px)); right: max(16px, calc(50vw - 240px + 16px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 </style>
 
 <div class="wrap">
