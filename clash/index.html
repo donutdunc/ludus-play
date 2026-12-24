@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#120d09"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ludus Fight"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><title>Ludus: one fight</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#120d09;color:#f1e4c8;font:600 16px/1.2 Bitter,Georgia,serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;left:0;top:0;display:block}
+button{font:inherit;color:#f6ead0;background:#3a2517e6;border:0;border-radius:6px;min-height:46px;padding:0 18px;box-shadow:inset 0 0 0 1.5px #8c6238,0 2px 8px #000a;cursor:pointer}button:active{background:#5a3820}button:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+#go{background:#7d2a1c;box-shadow:inset 0 0 0 1.5px #d0825a,0 2px 10px #000c;font-weight:800;font-size:19px;padding:0 30px}
+.ui{position:fixed;display:flex;gap:10px;align-items:center;z-index:5}.ui[hidden]{display:none}
+#set{right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
+#run{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));opacity:.82}#run button{min-width:46px;padding:0 10px}
+#end{left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));justify-content:center}#end b{font-weight:800;font-size:44px;margin-right:14px;text-shadow:0 2px 0 #000,0 0 16px #000}
+#fps{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:13px;color:#c9b48c;text-shadow:0 1px 2px #000}
+#load,#turn{position:fixed;inset:0;display:grid;place-items:center;background:#120d09;z-index:9;font-size:20px;text-align:center}#load[hidden],#turn{display:none}
+@media (orientation:portrait) and (max-width:700px){#turn{display:grid}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="ui" id="set" hidden><button id="mix">New foe</button><button id="go">Fight</button></div>
+<div class="ui" id="run" hidden><button id="pause" aria-label="Pause">❚❚</button><button id="spd" aria-label="Speed">1×</button></div>
+<div class="ui" id="end" hidden><b id="res"></b><button id="again">Same foe</button><button id="next">New foe</button></div>
+<div id="fps"></div><div id="load">Setting the pieces…</div><div id="turn">Turn your phone sideways</div>
+<script src="sim.js"></script><script src="game.js"></script></body></html>
