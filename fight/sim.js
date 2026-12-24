@@ -13,7 +13,7 @@
   join{a,men,hole|by}           a runt climbs out into pack a, or More of Us (by:'more'); men is the new count
   spawn{a,key,men,x,y,by}       new piece: hatch, brute, break, call, all, follow
   drag{a,t,x,y,tx,ty}           a steps back to x,y and t is pulled to tx,ty        held{a,t,s}  s the Standard-bearer stopped a haul
-  pin{a,t} unpin{a,t}           cover{a,t} (the next hit lands on a)                back{a,t,x,y}  Hold Off sends t back
+  pin{a,t} unpin{a,t}           up{a,t} a's shields halve the next hit on t             back{a,t,x,y}  Hold Off sends t back
   step{a,x,y,by}                moved out of turn: fall, gap, keep, shove, advance
   up{a,t,men}                   Get Up                heads{t} headsoff{t}          fast{a} fastoff{a}  Stand Fast
   call{a,name}                  advance, wings        order{a,t}  Strike Again      cave{a,t} missed{a}
@@ -34,11 +34,11 @@ const U={
  ix:{fam:'warren',men:[1,1],hp:18,dmg:4,reach:3,move:1,sp:3,cost:20},
  kresh:{fam:'warren',men:[1,1],hp:30,dmg:9,reach:1,move:2,sp:1,cost:22},
  brute:{fam:'warren',men:[1,1],hp:34,dmg:10,reach:1,move:2,sp:4,cost:0,token:1}};
-const PICKS={shield:['pin','cover'],javelin:['through','fall'],spearman:['holdoff','gap'],standard:['getup','keep'],centurion:['ranks','follow'],legate:['wings','fast'],
+const PICKS={shield:['pin','up'],javelin:['through','fall'],spearman:['holdoff','gap'],standard:['getup','keep'],centurion:['ranks','follow'],legate:['wings','fast'],
  runt:['drag','more'],sling:['heads','high'],digger:['cave','follow_me'],eggs:['big','break'],ix:['all','send'],kresh:['wide','own']};
 /* the dials */
 const T={
- lock:2,pinRest:2,coverDiv:2,                          /* Shield Men: off each hit */
+ lock:2,pinRest:2,upDiv:2,                             /* Shield Men: off each hit */
  wall:1,through:.5,fallRest:2,                         /* Javelins: added a man behind a friend */
  holdRest:1,                                           /* Spearman */
  getupRest:2,getupMen:1,                               /* Standard-bearer */
@@ -101,8 +101,9 @@ function fight(list,opt={}){
   if(t.men<=0){settle();if(!beaten()){gap(t.side,t.x,t.y,t.f);ranks(t)}}else settle()};
  const hit=(a,t,d,by)=>{ /* returns men killed */
   if(a.men<=0||a.stun===round||win!==null||t.men<=0||t.under)return 0;
-  let cov=false;const c=t.key==='shield'?null:pals(t).find(o=>has(o,'cover')&&o.covered!==round&&!o.miss);if(c){cov=true;c.covered=round;say({k:'cover',a:c.id,t:t.id});t=c}
-  let half=false;if(cov)d=Math.ceil(d/T.coverDiv);if(a.heads){d=Math.ceil(d/T.headsDiv);half=true}
+  /* Shields Up: a shot at them, or at a friend beside them, does half */
+  const c=D(a,t)>1?(has(t,'up')&&!t.miss?t:pals(t).find(o=>has(o,'up')&&!o.miss)):null;if(c)say({k:'up',a:c.id,t:t.id});
+  let half=false;if(c)d=Math.ceil(d/T.upDiv);if(a.heads){d=Math.ceil(d/T.headsDiv);half=true}
   if(fast[t.side]&&t.u.fam==='legion')d=Math.ceil(d/T.fastDiv);
   const lock=locked(t);if(lock)d-=T.lock;d=Math.max(1,d);
   if(by==='heads')t.heads=true;
@@ -212,12 +213,12 @@ function fight(list,opt={}){
 /* what each piece is, in words; numbers come from U and T */
 const FAM={shield:'Legion · wall'};
 const PRO={
- shield:{name:'Shield Men',stars:1,role:'Legion · wall',moves:()=>[['Stab','Hits the nearest enemy.'],['Lock Shields',`Beside another Legion piece, every hit on them does ${T.lock} less.`]],
-  picks:[{id:'pin',name:'Pin',text:`An enemy that walks up beside them is held and loses that attack. Then rests ${T.pinRest} turns.`},{id:'cover',name:'Cover',text:'Each round they take the first hit on Javelins beside them, halved.'}]},
- javelin:{name:'Javelins',stars:1,role:'Legion · shooter',moves:()=>[['Throw','Hits the nearest enemy, over anyone in the way.'],['Over the Wall',`With a friend directly in front, each man does ${T.wall} more.`]],
+ shield:{name:'Shield Men',stars:1,trick:()=>['Lock Shields',`Beside another Legion piece, every hit on them does ${T.lock} less.`],
+  picks:[{id:'pin',name:'Pin',text:`An enemy that walks up beside them is held and loses that attack. Then rests ${T.pinRest} turns.`},{id:'up',name:'Shields Up',text:'Shots at them, and at any friend beside them, do half damage.'}]},
+ javelin:{name:'Javelins',stars:1,trick:()=>['Over the Wall',`They throw over anyone. With a friend directly in front, each man does ${T.wall} more.`],
   picks:[{id:'through',name:'Run Through',text:'The throw also does half to the enemy directly behind the target.'},{id:'fall',name:'Fall Back',text:`When an enemy steps beside them, they step back and throw. Then rests ${T.fallRest} turns.`}]},
- runt:{name:'Runts',stars:1,role:'Warren · swarm',moves:()=>[['Get Round','Half of them leap round their target.'],['Pack Hunt',`Each side runts hold after the first adds ${T.side} to the pack’s bite.`]],
-  picks:[{id:'drag',name:'Drag Out',text:`Step back and pull an enemy out of its line, then bite twice. Then rests ${T.dragRest} turns.`},{id:'more',name:'More of Us',text:`Once a fight, cut to two or fewer, ${T.moreMen===3?'three':T.moreMen} more join. None if all are dead.`}]},
- sling:{name:'Slingers',stars:1,role:'Warren · shooter',moves:()=>[['Sling','Hits over anyone in the way.'],['Pile On',`They aim at whoever runts are touching, and each does ${T.pile} more.`]],
+ runt:{name:'Runts',stars:1,trick:()=>['Get Round',`Half leap round the target. Each side they hold after the first adds ${T.side} to the pack’s bite.`],
+  picks:[{id:'drag',name:'Drag Out',text:`Step back and pull an enemy out of its line, then bite twice. Then rests ${T.dragRest} turns.`},{id:'more',name:'More of Us',text:`Once a fight, cut to two or fewer, three more join. None if all are dead.`}]},
+ sling:{name:'Slingers',stars:1,trick:()=>['Pile On',`They aim at whoever runts are touching, and each man does ${T.pile} more.`],
   picks:[{id:'heads',name:'Heads Down',text:'If runts touch the target, it and friends beside it do half damage next turn.'},{id:'high',name:'High Throw',text:`With an enemy in range, hit the rearmost one instead, for double. Then rests ${T.highRest} turns.`}]}};
 if(typeof module!=='undefined')module.exports={T,fight,U,PICKS,COLS,ROWS,price,PRO};
